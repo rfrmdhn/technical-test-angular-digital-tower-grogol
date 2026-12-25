@@ -1,0 +1,54 @@
+<div class="searchable-select" [class.is-open]="isOpen()">
+  <button
+    type="button"
+    class="select-trigger"
+    [id]="inputId()"
+    [class.is-invalid]="invalid()"
+    [class.is-placeholder]="!selectedValue()"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+    (click)="toggleDropdown()"
+  >
+    <span class="trigger-text">{{ selectedValue() || placeholder() }}</span>
+    <span class="trigger-chevron" aria-hidden="true">▾</span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="dropdown-panel">
+      <div class="search-box">
+        <input
+          #searchInput
+          type="text"
+          class="search-input"
+          [value]="searchTerm()"
+          [placeholder]="searchPlaceholder()"
+          aria-label="Filter options"
+          (input)="onSearchChange($any($event.target).value)"
+          (keydown)="onSearchKeydown($event)"
+        />
+      </div>
+
+      <ul class="options-list" role="listbox">
+        @for (option of filteredOptions(); track option; let idx = $index) {
+          <li
+            role="option"
+            class="option-item"
+            [class.is-selected]="option === selectedValue()"
+            [class.is-active]="idx === activeIndex()"
+            [attr.aria-selected]="option === selectedValue()"
+            (click)="selectOption(option)"
+            (mouseenter)="activeIndex.set(idx)"
+          >
+            <span>{{ option }}</span>
+            @if (option === selectedValue()) {
+              <span class="check-mark" aria-hidden="true">✓</span>
+            }
+          </li>
+        } @empty {
+          <li class="empty-option">No matching groups found</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

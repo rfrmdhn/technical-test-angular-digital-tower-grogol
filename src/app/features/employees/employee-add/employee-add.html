@@ -1,0 +1,202 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <a routerLink="/employees" class="back-link">← Back to Employees</a>
+      <h1>Add Employee</h1>
+      <p class="page-subtitle">
+        Fill in all mandatory fields below to register a new employee record.
+      </p>
+    </div>
+  </div>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="onSave()" novalidate class="card form-card">
+    <div class="form-section">
+      <h2 class="section-title">Account &amp; Personal Information</h2>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="emp-username">
+            Username <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-username"
+            type="text"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('username')"
+            formControlName="username"
+            placeholder="e.g. aditya.pratama"
+          />
+          @if (isFieldInvalid('username')) {
+            <span class="form-error">{{ getErrorMessage('username') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-email">
+            Email Address <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-email"
+            type="email"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('email')"
+            formControlName="email"
+            placeholder="e.g. aditya.pratama@dtg.co.id"
+          />
+          @if (isFieldInvalid('email')) {
+            <span class="form-error">{{ getErrorMessage('email') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-first-name">
+            First Name <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-first-name"
+            type="text"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('firstName')"
+            formControlName="firstName"
+            placeholder="Enter first name"
+          />
+          @if (isFieldInvalid('firstName')) {
+            <span class="form-error">{{ getErrorMessage('firstName') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-last-name">
+            Last Name <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-last-name"
+            type="text"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('lastName')"
+            formControlName="lastName"
+            placeholder="Enter last name"
+          />
+          @if (isFieldInvalid('lastName')) {
+            <span class="form-error">{{ getErrorMessage('lastName') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-birth-date">
+            Birth Date &amp; Time <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-birth-date"
+            type="datetime-local"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('birthDate')"
+            [max]="maxBirthDateTime"
+            formControlName="birthDate"
+          />
+          @if (isFieldInvalid('birthDate')) {
+            <span class="form-error">{{ getErrorMessage('birthDate') }}</span>
+          } @else {
+            <span class="form-hint">Must not exceed today's date and time.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <div class="form-section">
+      <h2 class="section-title">Employment &amp; Compensation</h2>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="emp-basic-salary">
+            Basic Salary (IDR) <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-basic-salary"
+            type="text"
+            inputmode="decimal"
+            class="form-input tabular-nums"
+            [class.is-invalid]="isFieldInvalid('basicSalary')"
+            formControlName="basicSalary"
+            placeholder="e.g. 12500000"
+          />
+          @if (isFieldInvalid('basicSalary')) {
+            <span class="form-error">{{ getErrorMessage('basicSalary') }}</span>
+          } @else if (parsedSalaryPreview !== null) {
+            <span class="form-hint tabular-nums">
+              Formatted: <strong>{{ parsedSalaryPreview | idrCurrency }}</strong>
+            </span>
+          } @else {
+            <span class="form-hint">Numeric value only (decimal allowed).</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-status">
+            Status <span class="required-mark">*</span>
+          </label>
+          <select
+            id="emp-status"
+            class="form-select"
+            [class.is-invalid]="isFieldInvalid('status')"
+            formControlName="status"
+          >
+            <option value="">Select employee status</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+          @if (isFieldInvalid('status')) {
+            <span class="form-error">{{ getErrorMessage('status') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-group">
+            Group <span class="required-mark">*</span>
+          </label>
+          <app-searchable-select
+            inputId="emp-group"
+            formControlName="group"
+            [options]="groups"
+            placeholder="Select a group"
+            searchPlaceholder="Search groups..."
+            [invalid]="isFieldInvalid('group')"
+          />
+          @if (isFieldInvalid('group')) {
+            <span class="form-error">{{ getErrorMessage('group') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="emp-description">
+            Description (Date &amp; Time) <span class="required-mark">*</span>
+          </label>
+          <input
+            id="emp-description"
+            type="datetime-local"
+            class="form-input"
+            [class.is-invalid]="isFieldInvalid('description')"
+            formControlName="description"
+          />
+          @if (isFieldInvalid('description')) {
+            <span class="form-error">{{ getErrorMessage('description') }}</span>
+          } @else {
+            <span class="form-hint">Date &amp; time timestamp per employee specification.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary">
+        Save Employee
+      </button>
+    </div>
+  </form>
+</div>

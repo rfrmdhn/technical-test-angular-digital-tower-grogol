@@ -1,0 +1,75 @@
+<div class="login-page">
+  <div class="login-card card">
+    <div class="login-header">
+      <div class="brand-badge" aria-hidden="true">DTG</div>
+      <h1>Digital Tower Grogol</h1>
+      <p>Employee Management Backoffice</p>
+    </div>
+
+    @if (authError()) {
+      <div class="alert-error" role="alert">
+        {{ authError() }}
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="login-form">
+      <div class="form-field">
+        <label class="form-label" for="login-username">
+          Username <span class="required-mark">*</span>
+        </label>
+        <input
+          id="login-username"
+          type="text"
+          class="form-input"
+          [class.is-invalid]="hasError('username')"
+          formControlName="username"
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+        @if (hasError('username')) {
+          <span class="form-error">Username is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="login-password">
+          Password <span class="required-mark">*</span>
+        </label>
+        <div class="password-wrapper">
+          <input
+            id="login-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-input password-input"
+            [class.is-invalid]="hasError('password')"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (hasError('password')) {
+          <span class="form-error">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary login-submit">
+        Sign In
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <span class="demo-label">Demo credentials</span>
+      <div class="demo-values">
+        <span>Username: <strong>{{ demoCredentials.username }}</strong></span>
+        <span>Password: <strong>{{ demoCredentials.password }}</strong></span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,410 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Employees</h1>
+      <p class="page-subtitle">
+        Manage directory records, search with combined filters, and inspect employee profiles.
+      </p>
+    </div>
+
+    <a routerLink="/employees/add" class="btn btn-primary">
+      + Add Employee
+    </a>
+  </div>
+
+  <!-- Search & Filter Toolbar (AND Logic) -->
+  <section class="card filter-panel" aria-label="Search and filter employees">
+    <div class="filter-grid">
+      <div class="form-field">
+        <label class="form-label" for="search-name">Name or Username</label>
+        <input
+          id="search-name"
+          type="text"
+          class="form-input"
+          placeholder="Search by full name or username..."
+          [value]="employeeState.listState().filters.nameQuery"
+          (input)="onNameQueryChange($any($event.target).value)"
+        />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="search-email">Email Address</label>
+        <input
+          id="search-email"
+          type="text"
+          class="form-input"
+          placeholder="Search by email..."
+          [value]="employeeState.listState().filters.emailQuery"
+          (input)="onEmailQueryChange($any($event.target).value)"
+        />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="search-group">Group</label>
+        <select
+          id="search-group"
+          class="form-select"
+          [value]="employeeState.listState().filters.group"
+          (change)="onGroupChange($any($event.target).value)"
+        >
+          <option value="">All Groups</option>
+          @for (group of groups; track group) {
+            <option [value]="group">{{ group }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="btn btn-secondary reset-btn"
+          [disabled]="employeeState.activeFilterCount() === 0"
+          (click)="resetSearch()"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-meta">
+      <span class="meta-count tabular-nums">
+        Matching records: <strong>{{ employeeState.totalRecords() }}</strong> of {{ employeeState.employees().length }}
+      </span>
+      @if (employeeState.activeFilterCount() > 0) {
+        <span class="and-badge">
+          AND logic active ({{ employeeState.activeFilterCount() }}
+          {{ employeeState.activeFilterCount() === 1 ? 'filter' : 'filters' }})
+        </span>
+      }
+    </div>
+  </section>
+
+  <!-- Data Table (Desktop & Tablet) + Card List (Mobile) -->
+  <section class="card table-card">
+    @if (employeeState.paginatedEmployees().length > 0) {
+      <!-- Desktop / Tablet Table -->
+      <div class="table-wrapper">
+        <table class="employee-table">
+          <thead>
+            <tr>
+              <th>
+                <button
+                  type="button"
+                  class="sort-btn"
+                  [class.is-active]="isSortedBy('firstName')"
+                  (click)="sortBy('firstName')"
+                >
+                  Employee <span class="sort-icon">{{ getSortIndicator('firstName') }}</span>
+                </button>
+              </th>
+              <th>
+                <button
+                  type="button"
+                  class="sort-btn"
+                  [class.is-active]="isSortedBy('email')"
+                  (click)="sortBy('email')"
+                >
+                  Email <span class="sort-icon">{{ getSortIndicator('email') }}</span>
+                </button>
+              </th>
+              <th>
+                <button
+                  type="button"
+                  class="sort-btn"
+                  [class.is-active]="isSortedBy('group')"
+                  (click)="sortBy('group')"
+                >
+                  Group <span class="sort-icon">{{ getSortIndicator('group') }}</span>
+                </button>
+              </th>
+              <th class="col-numeric">
+                <button
+                  type="button"
+                  class="sort-btn sort-btn-right"
+                  [class.is-active]="isSortedBy('basicSalary')"
+                  (click)="sortBy('basicSalary')"
+                >
+                  Basic Salary <span class="sort-icon">{{ getSortIndicator('basicSalary') }}</span>
+                </button>
+              </th>
+              <th>
+                <button
+                  type="button"
+                  class="sort-btn"
+                  [class.is-active]="isSortedBy('status')"
+                  (click)="sortBy('status')"
+                >
+                  Status <span class="sort-icon">{{ getSortIndicator('status') }}</span>
+                </button>
+              </th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (emp of employeeState.paginatedEmployees(); track emp.id) {
+              <tr class="data-row" (click)="viewEmployee(emp)">
+                <td>
+                  <div class="emp-identity">
+                    <span class="emp-avatar" aria-hidden="true">
+                      {{ emp.firstName[0] }}{{ emp.lastName[0] }}
+                    </span>
+                    <div class="emp-name-wrap">
+                      <span class="emp-fullname">{{ emp.firstName }} {{ emp.lastName }}</span>
+                      <span class="emp-username">@{{ emp.username }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="cell-email">{{ emp.email }}</td>
+                <td>
+                  <span class="group-tag">{{ emp.group }}</span>
+                </td>
+                <td class="col-numeric tabular-nums cell-salary">
+                  {{ emp.basicSalary | idrCurrency }}
+                </td>
+                <td>
+                  <span [class]="statusClass(emp.status)">{{ emp.status }}</span>
+                </td>
+                <td class="col-actions" (click)="$event.stopPropagation()">
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary icon-btn"
+                      data-tooltip="View details"
+                      aria-label="View employee details"
+                      title="View details"
+                      (click)="viewEmployee(emp)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-warning-outline icon-btn"
+                      data-tooltip="Edit employee"
+                      aria-label="Edit employee"
+                      title="Edit employee"
+                      (click)="onEditDummy(emp, $event)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger-outline icon-btn"
+                      data-tooltip="Delete employee"
+                      aria-label="Delete employee"
+                      title="Delete employee"
+                      (click)="onDeleteDummy(emp, $event)"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6" />
+                        <path d="M14 11v6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div class="mobile-list">
+        <div class="mobile-sort-bar">
+          <label for="mobile-sort" class="form-label">Sort by</label>
+          <div class="mobile-sort-controls">
+            <select
+              id="mobile-sort"
+              class="form-select"
+              [value]="employeeState.listState().sortColumn"
+              (change)="sortBy($any($event.target).value)"
+            >
+              <option value="firstName">Name</option>
+              <option value="email">Email</option>
+              <option value="group">Group</option>
+              <option value="basicSalary">Basic Salary</option>
+              <option value="status">Status</option>
+            </select>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="sortBy(employeeState.listState().sortColumn)"
+            >
+              {{ employeeState.listState().sortDirection === 'asc' ? 'Asc ↑' : 'Desc ↓' }}
+            </button>
+          </div>
+        </div>
+
+        @for (emp of employeeState.paginatedEmployees(); track emp.id) {
+          <article class="mobile-card" (click)="viewEmployee(emp)">
+            <div class="mobile-card-top">
+              <div class="emp-identity">
+                <span class="emp-avatar" aria-hidden="true">
+                  {{ emp.firstName[0] }}{{ emp.lastName[0] }}
+                </span>
+                <div class="emp-name-wrap">
+                  <span class="emp-fullname">{{ emp.firstName }} {{ emp.lastName }}</span>
+                  <span class="emp-username">@{{ emp.username }}</span>
+                </div>
+              </div>
+              <span [class]="statusClass(emp.status)">{{ emp.status }}</span>
+            </div>
+
+            <dl class="mobile-meta">
+              <div>
+                <dt>Email</dt>
+                <dd>{{ emp.email }}</dd>
+              </div>
+              <div>
+                <dt>Group</dt>
+                <dd>{{ emp.group }}</dd>
+              </div>
+              <div>
+                <dt>Basic Salary</dt>
+                <dd class="tabular-nums">{{ emp.basicSalary | idrCurrency }}</dd>
+              </div>
+            </dl>
+
+            <div class="mobile-actions" (click)="$event.stopPropagation()">
+              <button
+                type="button"
+                class="btn btn-secondary icon-btn"
+                data-tooltip="View details"
+                aria-label="View employee details"
+                title="View details"
+                (click)="viewEmployee(emp)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning-outline icon-btn"
+                data-tooltip="Edit employee"
+                aria-label="Edit employee"
+                title="Edit employee"
+                (click)="onEditDummy(emp, $event)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger-outline icon-btn"
+                data-tooltip="Delete employee"
+                aria-label="Delete employee"
+                title="Delete employee"
+                (click)="onDeleteDummy(emp, $event)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Pagination Footer -->
+      <footer class="pagination-bar">
+        <div class="pagination-info">
+          <span class="tabular-nums">
+            Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of
+            <strong>{{ employeeState.totalRecords() }}</strong>
+          </span>
+
+          <label class="page-size-control">
+            <span>Rows per page</span>
+            <select
+              class="form-select page-size-select"
+              aria-label="Records per page"
+              [value]="employeeState.listState().pageSize"
+              (change)="onPageSizeChange($any($event.target).value)"
+            >
+              @for (size of pageSizeOptions; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <nav class="pagination-controls" aria-label="Pagination">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="employeeState.safePage() <= 1"
+            (click)="goToPage(1)"
+          >
+            First
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="employeeState.safePage() <= 1"
+            (click)="goToPage(employeeState.safePage() - 1)"
+          >
+            Prev
+          </button>
+
+          <div class="page-numbers">
+            @for (page of visiblePages(); track page) {
+              <button
+                type="button"
+                class="btn btn-sm page-num"
+                [class.btn-primary]="page === employeeState.safePage()"
+                [class.btn-secondary]="page !== employeeState.safePage()"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="employeeState.safePage() >= employeeState.totalPages()"
+            (click)="goToPage(employeeState.safePage() + 1)"
+          >
+            Next
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="employeeState.safePage() >= employeeState.totalPages()"
+            (click)="goToPage(employeeState.totalPages())"
+          >
+            Last
+          </button>
+        </nav>
+      </footer>
+    } @else {
+      <div class="empty-state">
+        <h2>No matching employees found</h2>
+        <p>
+          Try adjusting or clearing your search parameters. All active search filters are combined
+          with AND logic.
+        </p>
+        <button type="button" class="btn btn-primary" (click)="resetSearch()">
+          Clear All Filters
+        </button>
+      </div>
+    }
+  </section>
+</div>

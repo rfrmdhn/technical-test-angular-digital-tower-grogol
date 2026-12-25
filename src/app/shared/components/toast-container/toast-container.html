@@ -1,0 +1,19 @@
+<div class="toast-stack" aria-live="polite" aria-atomic="true">
+  @for (item of notificationService.notifications(); track item.id) {
+    <div class="toast" [class]="'toast toast-' + item.type" role="status">
+      <div class="toast-indicator" aria-hidden="true"></div>
+      <div class="toast-body">
+        <p class="toast-title">{{ item.title }}</p>
+        <p class="toast-message">{{ item.message }}</p>
+      </div>
+      <button
+        type="button"
+        class="toast-close"
+        (click)="notificationService.dismiss(item.id)"
+        aria-label="Dismiss notification"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</div>

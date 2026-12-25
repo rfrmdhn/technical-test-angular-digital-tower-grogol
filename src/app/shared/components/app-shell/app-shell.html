@@ -1,0 +1,127 @@
+<div class="shell-layout" [class.sidebar-open]="sidebarOpen()">
+  <!-- Mobile/Tablet Backdrop -->
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
+  }
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="sidebar" aria-label="Sidebar navigation">
+    <div class="sidebar-brand">
+      <a routerLink="/employees" class="brand" (click)="closeSidebar()">
+        <span class="brand-mark" aria-hidden="true">DTG</span>
+        <span class="brand-text">
+          <span class="brand-name">Digital Tower Grogol</span>
+          <span class="brand-sub">HR Backoffice</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="sidebar-close-btn"
+        (click)="closeSidebar()"
+        aria-label="Close sidebar"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="sidebar-nav-wrap">
+      <p class="nav-section-label">Management</p>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a
+          routerLink="/employees"
+          routerLinkActive="is-active"
+          class="sidebar-link"
+          (click)="closeSidebar()"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Employee List</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Right Workspace: Top Bar + Full-Width Main Content -->
+  <div class="workspace-area">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button
+          type="button"
+          class="menu-toggle"
+          [attr.aria-expanded]="sidebarOpen()"
+          aria-label="Open navigation sidebar"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <div class="topbar-context">
+          <span class="topbar-crumb">Backoffice</span>
+          <span class="topbar-sep" aria-hidden="true">/</span>
+          <span class="topbar-title">{{ currentPageTitle() }}</span>
+        </div>
+      </div>
+
+      <div class="top-bar-right">
+        @if (authService.currentUser(); as user) {
+          <div class="user-menu" #userMenuRef [class.is-open]="userMenuOpen()">
+            <button
+              type="button"
+              class="user-menu-trigger"
+              [attr.aria-expanded]="userMenuOpen()"
+              aria-haspopup="menu"
+              (click)="toggleUserMenu()"
+            >
+              <span class="user-avatar" aria-hidden="true">
+                {{ user.username.slice(0, 2).toUpperCase() }}
+              </span>
+              <span class="user-meta">
+                <span class="user-name">{{ user.displayName }}</span>
+                <span class="user-role">@{{ user.username }}</span>
+              </span>
+              <svg class="user-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+
+            @if (userMenuOpen()) {
+              <div class="user-dropdown" role="menu">
+                <div class="dropdown-user-header">
+                  <p class="dropdown-user-name">{{ user.displayName }}</p>
+                  <p class="dropdown-user-sub">@{{ user.username }} · {{ user.role }}</p>
+                </div>
+                <div class="dropdown-divider"></div>
+                <button
+                  type="button"
+                  class="dropdown-item dropdown-item-danger"
+                  role="menuitem"
+                  (click)="logout()"
+                >
+                  <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="shell-main">
+      <div class="main-centered">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

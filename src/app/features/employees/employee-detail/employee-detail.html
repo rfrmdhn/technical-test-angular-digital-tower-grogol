@@ -1,0 +1,114 @@
+<div class="page-container">
+  @if (employee(); as emp) {
+    <div class="detail-container">
+      <section class="card profile-header-card">
+        <div class="profile-identity">
+          <button
+            type="button"
+            class="btn btn-secondary icon-btn back-icon-btn"
+            data-tooltip="Back to list"
+            aria-label="Back to Employee List"
+            title="Back to Employee List"
+            (click)="goBack()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </button>
+          <div class="profile-avatar" aria-hidden="true">
+            {{ emp.firstName[0] }}{{ emp.lastName[0] }}
+          </div>
+          <div class="profile-summary">
+            <div class="profile-title-row">
+              <h1>{{ emp.firstName }} {{ emp.lastName }}</h1>
+              <span [class]="statusClass(emp.status)">{{ emp.status }}</span>
+            </div>
+            <p class="profile-sub">
+              <span>@{{ emp.username }}</span>
+              <span class="dot" aria-hidden="true">•</span>
+              <span>{{ emp.group }}</span>
+              <span class="dot" aria-hidden="true">•</span>
+              <span class="tabular-nums">{{ emp.id }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="salary-highlight">
+          <span class="salary-label">Basic Salary</span>
+          <span class="salary-value tabular-nums">{{ emp.basicSalary | idrCurrency }}</span>
+        </div>
+      </section>
+
+      <section class="card detail-card">
+        <div class="detail-section">
+          <h2>Personal &amp; Account Information</h2>
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>Employee ID</dt>
+              <dd class="tabular-nums">{{ emp.id }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Username</dt>
+              <dd>{{ emp.username }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>First Name</dt>
+              <dd>{{ emp.firstName }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Last Name</dt>
+              <dd>{{ emp.lastName }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Email Address</dt>
+              <dd class="break-word">{{ emp.email }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Birth Date</dt>
+              <dd class="tabular-nums">{{ emp.birthDate | dateTimeFormat }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-section">
+          <h2>Employment &amp; Record Details</h2>
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>Group</dt>
+              <dd>{{ emp.group }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Status</dt>
+              <dd><span [class]="statusClass(emp.status)">{{ emp.status }}</span></dd>
+            </div>
+            <div class="detail-item">
+              <dt>Basic Salary</dt>
+              <dd class="tabular-nums salary-inline">{{ emp.basicSalary | idrCurrency }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Description (Date &amp; Time)</dt>
+              <dd class="tabular-nums">{{ emp.description | dateTimeFormat }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="detail-footer">
+          <button type="button" class="btn btn-primary ok-btn" (click)="goBack()">
+            OK
+          </button>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <section class="card not-found-card">
+      <h1>Employee Not Found</h1>
+      <p>The requested employee record does not exist or may have been cleared.</p>
+      <button type="button" class="btn btn-primary" (click)="goBack()">
+        OK — Back to Employee List
+      </button>
+    </section>
+  }
+</div>
